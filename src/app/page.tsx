@@ -1,69 +1,209 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useMemo } from "react";
+import { Flame, BookOpen, RotateCcw, Shuffle, Trophy, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { CategoryCard } from "@/components/dashboard/CategoryCard";
+import { UndigestedHeatmap } from "@/components/dashboard/UndigestedHeatmap";
+import { QuizSession } from "@/components/quiz/QuizSession";
+import { QuizResult } from "@/components/quiz/QuizResult";
+import { questions } from "@/data/questions";
+import { useQuizStore } from "@/hooks/useQuizStore";
+import type { Category } from "@/lib/types";
+import { CATEGORY_LABELS } from "@/lib/types";
+
+type Screen = "home" | "quiz" | "result";
+
+const CATEGORIES: Category[] = ["hospitalist", "intensivist", "infectious", "lab", "management"];
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+  const { state } = useQuizStore();
+  const [screen, setScreen] = useState<Screen>("home");
+  const [activeQuestions, setActiveQuestions] = useState(questions);
+  const [quizResult, setQuizResult] = useState({ correct: 0, total: 0 });
+  const [quizLabel, setQuizLabel] = useState("");
+
+  const answeredIds = useMemo(() => new Set(Object.keys(state.answers)), [state.answers]);
+  const undigestedSet = useMemo(() => new Set(state.undigested), [state.undigested]);
+
+  const statsByCategory = useMemo(() => {
+    const map: Record<string, { total: number; answered: number; undigested: number }> = {};
+    for (const cat of CATEGORIES) {
+      const catQs = questions.filter((q) => q.category === cat);
+      map[cat] = {
+        total: catQs.length,
+        answered: catQs.filter((q) => answeredIds.has(q.id)).length,
+        undigested: catQs.filter((q) => undigestedSet.has(q.id)).length,
+      };
+    }
+    return map;
+  }, [answeredIds, undigestedSet]);
+
+  const undigestedByCategory = useMemo(
+    () => Object.fromEntries(CATEGORIES.map((c) => [c, statsByCategory[c].undigested])) as Record<Category, number>,
+    [statsByCategory]
+  );
+  const totalByCategory = useMemo(
+    () => Object.fromEntries(CATEGORIES.map((c) => [c, statsByCategory[c].total])) as Record<Category, number>,
+    [statsByCategory]
+  );
+
+  function startQuiz(qs: typeof questions, label: string) {
+    if (qs.length === 0) return;
+    setActiveQuestions(shuffle(qs));
+    setQuizLabel(label);
+    setScreen("quiz");
+  }
+
+  function handleFinish(correct: number, total: number) {
+    setQuizResult({ correct, total });
+    setScreen("result");
+  }
+
+  if (screen === "quiz") {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center gap-2 mb-4">
+            <Button variant="ghost" size="sm" onClick={() => setScreen("home")}>
+              ← ホームへ
+            </Button>
+            <span className="text-sm text-muted-foreground">{quizLabel}</span>
+          </div>
+          <QuizSession questions={activeQuestions} onFinish={handleFinish} />
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "result") {
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4 flex items-center justify-center">
+        <QuizResult
+          correct={quizResult.correct}
+          total={quizResult.total}
+          onRetry={() => startQuiz(activeQuestions, quizLabel)}
+          onHome={() => setScreen("home")}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+      </div>
+    );
+  }
+
+  const unanswered = questions.filter((q) => !answeredIds.has(q.id));
+  const hardQuestions = questions.filter((q) => q.difficulty === "hard");
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-6">
+        {/* Header */}
+        <div className="text-center space-y-1">
+          <h1 className="text-2xl font-extrabold tracking-tight">
+            🏥 Super Hospitalist Maker
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-sm text-muted-foreground">
+            ホスピタリスト × 集中治療 × 感染症 × 臨床検査 × 病院経営
           </p>
+          <div className="flex justify-center gap-3 pt-1 flex-wrap">
+            {state.streak > 0 && (
+              <Badge variant="outline" className="flex items-center gap-1 text-orange-600 border-orange-300">
+                <Flame className="w-3 h-3" />
+                {state.streak}日連続
+              </Badge>
+            )}
+            <Badge variant="outline" className="flex items-center gap-1 text-blue-600 border-blue-300">
+              <Trophy className="w-3 h-3" />
+              {answeredIds.size} / {questions.length} 問回答済み
+            </Badge>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 gap-3">
+          <Button size="lg" className="h-16 flex-col gap-1" onClick={() => startQuiz(questions, "全カテゴリ ランダム")}>
+            <Shuffle className="w-5 h-5" />
+            <span className="text-sm">ランダム出題</span>
+          </Button>
+          <Button
+            size="lg"
+            variant={undigestedSet.size === 0 ? "outline" : "destructive"}
+            className="h-16 flex-col gap-1"
+            onClick={() => startQuiz(questions.filter((q) => undigestedSet.has(q.id)), "消化不良問題")}
+            disabled={undigestedSet.size === 0}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <RotateCcw className="w-5 h-5" />
+            <span className="text-sm">消化不良 ({undigestedSet.size}問)</span>
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            className="h-16 flex-col gap-1"
+            onClick={() => startQuiz(unanswered, "未回答問題")}
+            disabled={unanswered.length === 0}
           >
-            Documentation
-          </a>
+            <BookOpen className="w-5 h-5" />
+            <span className="text-sm">未回答({unanswered.length}問)</span>
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            className="h-16 flex-col gap-1"
+            onClick={() => startQuiz(hardQuestions, "発展問題")}
+          >
+            <Zap className="w-5 h-5" />
+            <span className="text-sm">発展問題({hardQuestions.length}問)</span>
+          </Button>
         </div>
-      </main>
+
+        <Separator />
+
+        {/* Category Cards */}
+        <div>
+          <h2 className="text-xs font-bold mb-3 text-muted-foreground uppercase tracking-wide">
+            カテゴリ別に挑戦
+          </h2>
+          <div className="space-y-3">
+            {CATEGORIES.map((cat) => (
+              <CategoryCard
+                key={cat}
+                category={cat}
+                total={statsByCategory[cat].total}
+                answered={statsByCategory[cat].answered}
+                undigested={statsByCategory[cat].undigested}
+                onClick={() =>
+                  startQuiz(questions.filter((q) => q.category === cat), CATEGORY_LABELS[cat])
+                }
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Undigested Heatmap */}
+        <UndigestedHeatmap
+          undigestedByCategory={undigestedByCategory}
+          totalByCategory={totalByCategory}
+          onCategoryClick={(cat) =>
+            startQuiz(
+              questions.filter((q) => q.category === cat && undigestedSet.has(q.id)),
+              `消化不良：${CATEGORY_LABELS[cat]}`
+            )
+          }
+        />
+
+        <p className="text-center text-xs text-muted-foreground pb-4">
+          問題は随時追加予定 · 医書.jp All Access 連携
+        </p>
+      </div>
     </div>
   );
 }
