@@ -1,5 +1,8 @@
 import type { Question } from "@/lib/types";
 
+// 医書.jp All Access URL形式: https://store.isho.jp/search/detail/productId/[ID]
+// チャプターへのディープリンクは非対応のため、書籍ページへのリンク＋chapter名テキストで案内
+
 export const questions: Question[] = [
   // ──────────────── HOSPITALIST ────────────────
   {
@@ -24,14 +27,15 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "市中肺炎診療ガイドライン（日本呼吸器学会）",
-        url: "https://www.isho.jp/book/9784498025523/",
-        chapter: "第3章 抗菌薬選択",
+        title: "成人肺炎診療ガイドライン2024",
+        author: "日本呼吸器学会",
+        url: "https://store.isho.jp/search/detail/productId/2506879500",
+        chapter: "市中肺炎の抗菌薬選択・PSI スコア",
       },
       {
-        title: "感染症診療マニュアル第4版",
-        author: "岡秀昭",
-        url: "https://www.isho.jp/book/9784260046374/",
+        title: "レジデントのための感染症診療マニュアル 第4版",
+        author: "青木眞",
+        url: "https://store.isho.jp/search/detail/productId/2005445540",
         chapter: "肺炎の治療戦略",
       },
     ],
@@ -61,14 +65,15 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure",
-        url: "https://www.isho.jp/book/9784260046381/",
-        chapter: "急性心不全管理",
+        title: "循環器疾患 診療指針 2024-'25",
+        author: "日本循環器学会",
+        url: "https://store.isho.jp/search/detail/productId/2406711690",
+        chapter: "急性心不全の初期管理",
       },
       {
-        title: "ハリソン内科学 第6版",
-        url: "https://www.isho.jp/book/9784895928847/",
-        chapter: "Chapter 252 心不全",
+        title: "ハリソン内科学 第5版",
+        url: "https://store.isho.jp/search/detail/productId/1804794860",
+        chapter: "心不全（Chapter 252相当）",
       },
     ],
     distribution: { a: 85, b: 42, c: 55, d: 78, e: 28 },
@@ -79,7 +84,7 @@ export const questions: Question[] = [
     category: "hospitalist",
     type: "single",
     difficulty: "easy",
-    text: "手術前に DVT 予防として推奨されるのはどれか。大腸がん根治手術（待機的）で低分子ヘパリンを予防投与する場合、開始タイミングとして最も適切なのはどれか。",
+    text: "大腸がん根治手術（待機的）後に低分子ヘパリンで DVT 予防投与を行う場合、開始タイミングとして最も適切なのはどれか。",
     options: [
       { id: "a", text: "術前12時間前から" },
       { id: "b", text: "術後12〜24時間後から" },
@@ -96,9 +101,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "静脈血栓塞栓症の予防ガイドライン（日本血栓止血学会）",
-        url: "https://www.isho.jp/book/9784260046398/",
-        chapter: "外科的 VTE 予防",
+        title: "救急・集中治療 最新ガイドライン 2024-'25",
+        url: "https://store.isho.jp/search/detail/productId/2406590530",
+        chapter: "静脈血栓塞栓症の予防（周術期 VTE）",
       },
     ],
     distribution: { a: 15, b: 58, c: 18, d: 9 },
@@ -126,13 +131,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "糖尿病診療ガイドライン2024（日本糖尿病学会）",
-        url: "https://www.isho.jp/book/9784524233441/",
+        title: "糖尿病診療ガイドライン2024",
+        author: "日本糖尿病学会",
+        url: "https://store.isho.jp/search/detail/productId/2406522870",
         chapter: "周術期・入院時血糖管理",
       },
       {
-        title: "NEJM 2009: NICE-SUGAR Study",
-        url: "https://www.isho.jp/book/9784895928854/",
+        title: "ICUブック 第5版",
+        url: "https://store.isho.jp/search/detail/productId/2607205580",
         chapter: "集中治療における血糖管理",
       },
     ],
@@ -162,13 +168,15 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "2023 ACC/AHA/ACCP/HRS Atrial Fibrillation Guideline",
-        url: "https://www.isho.jp/book/9784260046381/",
-        chapter: "心房細動の抗凝固療法",
+        title: "循環器疾患 診療指針 2024-'25",
+        author: "日本循環器学会",
+        url: "https://store.isho.jp/search/detail/productId/2406711690",
+        chapter: "心房細動の抗凝固療法・CHA₂DS₂-VASc",
       },
       {
-        title: "脳卒中治療ガイドライン2021",
-        url: "https://www.isho.jp/book/9784260046374/",
+        title: "脳卒中治療ガイドライン2021〔改訂2023〕",
+        author: "日本脳卒中学会",
+        url: "https://store.isho.jp/search/detail/productId/2306330220",
         chapter: "心原性脳塞栓症の再発予防",
       },
     ],
@@ -197,9 +205,10 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "臨床薬理学・薬物相互作用ハンドブック",
-        url: "https://www.isho.jp/book/9784524233458/",
-        chapter: "免疫抑制薬の相互作用",
+        title: "感染症プラチナマニュアル Ver.9 2025-2026",
+        author: "岡秀昭",
+        url: "https://store.isho.jp/search/detail/productId/2506780720",
+        chapter: "ST合剤（ST複合薬）の注意事項・相互作用",
       },
     ],
     distribution: { a: 18, b: 52, c: 24, d: 6 },
@@ -229,13 +238,13 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "The ICU Book 4th Edition（日本語版）",
-        url: "https://www.isho.jp/book/9784895928861/",
-        chapter: "Chapter 23 ARDS の管理",
+        title: "ICUブック 第5版",
+        url: "https://store.isho.jp/search/detail/productId/2607205580",
+        chapter: "ARDS の管理・肺保護換気",
       },
       {
-        title: "集中治療医学（日本集中治療医学会テキスト）",
-        url: "https://www.isho.jp/book/9784260046368/",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
         chapter: "人工呼吸管理・ARDS",
       },
     ],
@@ -256,7 +265,7 @@ export const questions: Question[] = [
     ],
     correctIds: ["b"],
     explanation:
-      "Surviving Sepsis Campaign（SSC）ガイドラインでは、敗血症性ショックの第一選択昇圧薬はノルアドレナリン（Grade 1B）。ドーパミンは心房細動リスクが高く、死亡率もノルアドレナリンより高い傾向（De Backer試験）。バソプレシンはノルアドレナリン节约剤として追加使用（0.03 U/min）。アドレナリンは心拍数増加・乳酸上昇のリスクがある。",
+      "Surviving Sepsis Campaign（SSC）ガイドラインでは、敗血症性ショックの第一選択昇圧薬はノルアドレナリン（Grade 1B）。ドーパミンは心房細動リスクが高く、死亡率もノルアドレナリンより高い傾向（De Backer試験）。バソプレシンはノルアドレナリン節約剤として追加使用（0.03 U/min）。アドレナリンは心拍数増加・乳酸上昇のリスクがある。",
     keyPoints: [
       "MAP 目標：65 mmHg（慢性高血圧患者は 80 mmHg まで許容）",
       "バソプレシン：ノルアドレナリン 0.25〜0.5 μg/kg/min で追加",
@@ -264,9 +273,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "Surviving Sepsis Campaign Guidelines 2021",
-        url: "https://www.isho.jp/book/9784260046368/",
-        chapter: "敗血症性ショックの初期治療",
+        title: "救急・集中治療 最新ガイドライン 2024-'25",
+        url: "https://store.isho.jp/search/detail/productId/2406590530",
+        chapter: "敗血症性ショックの初期治療・昇圧薬選択",
+      },
+      {
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
+        chapter: "敗血症・敗血症性ショック管理",
       },
     ],
     distribution: { a: 8, b: 76, c: 13, d: 3 },
@@ -296,9 +310,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "2018 SCCM Clinical Practice Guidelines for Prevention and Management of Pain, Agitation/Sedation, Delirium",
-        url: "https://www.isho.jp/book/9784895928861/",
-        chapter: "PADIS ガイドライン・ABCDEFバンドル",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
+        chapter: "PADIS ガイドライン・ABCDEF バンドル",
+      },
+      {
+        title: "ICUブック 第5版",
+        url: "https://store.isho.jp/search/detail/productId/2607205580",
+        chapter: "鎮痛・鎮静・せん妄管理",
       },
     ],
     distribution: { a: 91, b: 88, c: 74, d: 89, e: 82, f: 61 },
@@ -327,8 +346,8 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "集中治療医学（日本集中治療医学会テキスト）",
-        url: "https://www.isho.jp/book/9784260046368/",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
         chapter: "急性腎障害と腎代替療法",
       },
     ],
@@ -357,9 +376,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "PROSEVA Trial, NEJM 2013 / 集中治療医学テキスト",
-        url: "https://www.isho.jp/book/9784260046368/",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
         chapter: "腹臥位療法",
+      },
+      {
+        title: "救急・集中治療 最新ガイドライン 2024-'25",
+        url: "https://store.isho.jp/search/detail/productId/2406590530",
+        chapter: "ARDS 管理・腹臥位",
       },
     ],
     distribution: { a: 18, b: 65, c: 5, d: 12 },
@@ -387,9 +411,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "PADIS Guidelines 2018 (Critical Care Medicine)",
-        url: "https://www.isho.jp/book/9784895928861/",
-        chapter: "鎮痛・鎮静・せん妄管理",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
+        chapter: "鎮痛・鎮静・せん妄管理（PADIS）",
       },
     ],
     distribution: { a: 9, b: 73, c: 14, d: 4 },
@@ -419,14 +443,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "サンフォード感染症治療ガイド日本語版 2024",
-        url: "https://www.isho.jp/book/9784872910681/",
+        title: "日本語版 サンフォード感染症治療ガイド2025（第55版）",
+        url: "https://store.isho.jp/search/detail/productId/2506974350",
         chapter: "MRSA・グラム陽性菌感染症",
       },
       {
-        title: "感染症診療マニュアル第4版",
+        title: "感染症プラチナマニュアル Ver.9 2025-2026",
         author: "岡秀昭",
-        url: "https://www.isho.jp/book/9784260046374/",
+        url: "https://store.isho.jp/search/detail/productId/2506780720",
         chapter: "MRSA 感染症",
       },
     ],
@@ -438,7 +462,7 @@ export const questions: Question[] = [
     category: "infectious",
     type: "single",
     difficulty: "medium",
-    text: "好中球減少性発熱（FN）の定義と初期対応で正しいのはどれか。FN と診断した場合、抗菌薬投与開始のタイミングとして最も適切なのはどれか。",
+    text: "好中球減少性発熱（FN）と診断した場合、抗菌薬投与開始のタイミングとして最も適切なのはどれか。",
     options: [
       { id: "a", text: "血液培養結果が出てから（1〜2日後）" },
       { id: "b", text: "感染巣を確定してから" },
@@ -455,14 +479,15 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "IDSA Guidelines on FN in Cancer Patients 2010（更新版含む）",
-        url: "https://www.isho.jp/book/9784872910681/",
-        chapter: "好中球減少性発熱",
+        title: "感染症レジデントマニュアル 第3版",
+        url: "https://store.isho.jp/search/detail/productId/2607139780",
+        chapter: "発熱性好中球減少症（FN）",
       },
       {
-        title: "がん患者の感染症診療（日本臨床腫瘍学会）",
-        url: "https://www.isho.jp/book/9784260046374/",
-        chapter: "発熱性好中球減少症",
+        title: "感染症プラチナマニュアル Ver.9 2025-2026",
+        author: "岡秀昭",
+        url: "https://store.isho.jp/search/detail/productId/2506780720",
+        chapter: "好中球減少性発熱",
       },
     ],
     distribution: { a: 8, b: 14, c: 71, d: 7 },
@@ -490,9 +515,10 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "感染性心内膜炎の予防と治療に関するガイドライン（日本循環器学会）",
-        url: "https://www.isho.jp/book/9784872910681/",
-        chapter: "感染性心内膜炎の診断",
+        title: "循環器疾患 診療指針 2024-'25",
+        author: "日本循環器学会",
+        url: "https://store.isho.jp/search/detail/productId/2406711690",
+        chapter: "感染性心内膜炎の診断・血液培養",
       },
     ],
     distribution: { a: 5, b: 22, c: 68, d: 5 },
@@ -521,9 +547,10 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "感染性心内膜炎の予防と治療に関するガイドライン",
-        url: "https://www.isho.jp/book/9784872910681/",
-        chapter: "Modified Duke 基準",
+        title: "循環器疾患 診療指針 2024-'25",
+        author: "日本循環器学会",
+        url: "https://store.isho.jp/search/detail/productId/2406711690",
+        chapter: "Modified Duke 基準・感染性心内膜炎の診断",
       },
     ],
     distribution: { a: 82, b: 79, c: 56, d: 71, e: 31 },
@@ -551,10 +578,10 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "感染症診療マニュアル第4版",
+        title: "感染症プラチナマニュアル Ver.9 2025-2026",
         author: "岡秀昭",
-        url: "https://www.isho.jp/book/9784260046374/",
-        chapter: "バイオマーカーの活用",
+        url: "https://store.isho.jp/search/detail/productId/2506780720",
+        chapter: "バイオマーカー（PCT・CRP）の活用",
       },
     ],
     distribution: { a: 19, b: 58, c: 14, d: 9 },
@@ -583,9 +610,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "薬剤耐性菌感染症診療ガイドライン（JAID/JSC）",
-        url: "https://www.isho.jp/book/9784872910681/",
-        chapter: "多剤耐性グラム陰性菌",
+        title: "感染症レジデントマニュアル 第3版",
+        url: "https://store.isho.jp/search/detail/productId/2607139780",
+        chapter: "多剤耐性グラム陰性菌・CRE",
+      },
+      {
+        title: "日本語版 サンフォード感染症治療ガイド2025（第55版）",
+        url: "https://store.isho.jp/search/detail/productId/2506974350",
+        chapter: "カルバペネム耐性腸内細菌",
       },
     ],
     distribution: { a: 62, b: 71, c: 34, d: 85, e: 88 },
@@ -615,14 +647,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "臨床検査のすべて（金井正光監修）",
-        url: "https://www.isho.jp/book/9784524233465/",
+        title: "レジデントのための これだけ検査値",
+        url: "https://store.isho.jp/search/detail/productId/2105621210",
         chapter: "酸塩基平衡・血液ガス解釈",
-      },
-      {
-        title: "レジデントのための検査値の読み方（矢崎義雄）",
-        url: "https://www.isho.jp/book/9784260046399/",
-        chapter: "ABG の系統的解釈",
       },
     ],
     distribution: { a: 21, b: 54, c: 19, d: 6 },
@@ -650,9 +677,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "臨床検査のすべて（金井正光監修）",
-        url: "https://www.isho.jp/book/9784524233465/",
-        chapter: "止血・凝固検査",
+        title: "レジデントのための これだけ検査値",
+        url: "https://store.isho.jp/search/detail/productId/2105621210",
+        chapter: "止血・凝固検査（PT/APTT の読み方）",
       },
     ],
     distribution: { a: 24, b: 18, c: 47, d: 11 },
@@ -681,8 +708,8 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "臨床検査のすべて（金井正光監修）",
-        url: "https://www.isho.jp/book/9784524233465/",
+        title: "今日の臨床検査2025-2026",
+        url: "https://store.isho.jp/search/detail/productId/2506815560",
         chapter: "酵素検査（LDH・CK・ALT）",
       },
     ],
@@ -711,8 +738,8 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "レジデントのための検査値の読み方",
-        url: "https://www.isho.jp/book/9784260046399/",
+        title: "レジデントのための これだけ検査値",
+        url: "https://store.isho.jp/search/detail/productId/2105621210",
         chapter: "血球形態と CBC の読み方",
       },
     ],
@@ -741,9 +768,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "臨床検査のすべて（金井正光監修）",
-        url: "https://www.isho.jp/book/9784524233465/",
-        chapter: "尿検査・尿沈渣",
+        title: "今日の臨床検査2025-2026",
+        url: "https://store.isho.jp/search/detail/productId/2506815560",
+        chapter: "尿検査・尿沈渣の読み方",
       },
     ],
     distribution: { a: 18, b: 9, c: 67, d: 6 },
@@ -771,8 +798,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "2023 ESC Guidelines for the management of ACS",
-        url: "https://www.isho.jp/book/9784260046381/",
+        title: "循環器疾患 診療指針 2024-'25",
+        author: "日本循環器学会",
+        url: "https://store.isho.jp/search/detail/productId/2406711690",
         chapter: "高感度トロポニンと ACS 診断",
       },
     ],
@@ -803,8 +831,8 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "病院経営のための医療経済学（日本病院会）",
-        url: "https://www.isho.jp/book/9784524233472/",
+        title: "病院経営の教科書 第2版",
+        url: "https://store.isho.jp/search/detail/productId/2105600990",
         chapter: "DPC/PDPS の仕組みと活用",
       },
     ],
@@ -833,9 +861,14 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "Sepsis-3 定義 (JAMA 2016) / 集中治療医学テキスト",
-        url: "https://www.isho.jp/book/9784260046368/",
-        chapter: "敗血症の診断と定義",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
+        chapter: "敗血症の診断と定義（Sepsis-3）",
+      },
+      {
+        title: "救急・集中治療 最新ガイドライン 2024-'25",
+        url: "https://store.isho.jp/search/detail/productId/2406590530",
+        chapter: "SOFA スコア・敗血症の定義",
       },
     ],
     distribution: { a: 68, b: 14, c: 11, d: 7 },
@@ -864,8 +897,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "抗菌薬適正使用支援プログラム実践のためのガイダンス（JAID/JSC）",
-        url: "https://www.isho.jp/book/9784872910681/",
+        title: "感染症プラチナマニュアル Ver.9 2025-2026",
+        author: "岡秀昭",
+        url: "https://store.isho.jp/search/detail/productId/2506780720",
         chapter: "抗菌薬適正使用支援（AMS）",
       },
     ],
@@ -894,9 +928,9 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "患者安全テキストブック（日本患者安全学会）",
-        url: "https://www.isho.jp/book/9784524233479/",
-        chapter: "医療安全の基本概念",
+        title: "病院経営の教科書 第2版",
+        url: "https://store.isho.jp/search/detail/productId/2105600990",
+        chapter: "医療安全・リスクマネジメント",
       },
     ],
     distribution: { a: 8, b: 22, c: 61, d: 9 },
@@ -925,8 +959,8 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "病院経営のための医療経済学",
-        url: "https://www.isho.jp/book/9784524233472/",
+        title: "病院経営の教科書 第2版",
+        url: "https://store.isho.jp/search/detail/productId/2105600990",
         chapter: "病院財務分析・経営指標",
       },
     ],
@@ -938,7 +972,7 @@ export const questions: Question[] = [
     category: "management",
     type: "single",
     difficulty: "medium",
-    text: "ICU における主要なアウトカム指標として、「ICU after care」（集中治療後症候群：PICS）に含まれる障害として正しくないものはどれか。",
+    text: "ICU における主要なアウトカム指標として、「ICU 後症候群（PICS）」に含まれない障害はどれか。",
     options: [
       { id: "a", text: "認知機能障害" },
       { id: "b", text: "精神障害（PTSD・うつ・不安）" },
@@ -955,8 +989,8 @@ export const questions: Question[] = [
     ],
     references: [
       {
-        title: "集中治療医学（日本集中治療医学会テキスト）",
-        url: "https://www.isho.jp/book/9784260046368/",
+        title: "日本集中治療医学会 専門医テキスト 第4版",
+        url: "https://store.isho.jp/search/detail/productId/2506833150",
         chapter: "PICS とリハビリテーション",
       },
     ],
