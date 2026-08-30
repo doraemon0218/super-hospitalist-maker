@@ -32,8 +32,11 @@ export const CATEGORY_ICONS: Record<Category, string> = {
 export interface Reference {
   title: string;
   author?: string;
-  url: string;
+  /** webview.isho.jp（All Access）または公開ガイドラインのURL。store.isho.jpは使用しない */
+  url?: string;
   chapter?: string;
+  /** "allaccess" = 医書.jp All Access（施設認証で閲覧可）, "guideline" = 公開ガイドライン（無料） */
+  source?: "allaccess" | "guideline";
 }
 
 export interface Question {
@@ -50,6 +53,15 @@ export interface Question {
   /** Simulated answer distribution (option id → percentage) */
   distribution: Record<string, number>;
   addedDate: string;
+  // Case-based branching (only present on case-linked questions)
+  caseId?: string;
+  caseTitle?: string;
+  caseStep?: number;
+  nextIfCorrect?: string;
+  nextIfWrong?: string;
+  isOutcome?: boolean;
+  outcomeType?: "happy" | "bad";
+  outcomeSummary?: string;
 }
 
 export interface UserAnswerRecord {

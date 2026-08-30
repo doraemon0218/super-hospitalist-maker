@@ -1,20 +1,24 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Flame, BookOpen, RotateCcw, Shuffle, Trophy, Zap } from "lucide-react";
+import { Flame, BookOpen, RotateCcw, Shuffle, Trophy, Zap, BookMarked } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { CategoryCard } from "@/components/dashboard/CategoryCard";
 import { UndigestedHeatmap } from "@/components/dashboard/UndigestedHeatmap";
 import { QuizSession } from "@/components/quiz/QuizSession";
+import { CaseQuizSession } from "@/components/quiz/CaseQuizSession";
 import { QuizResult } from "@/components/quiz/QuizResult";
 import { questions } from "@/data/questions";
 import { useQuizStore } from "@/hooks/useQuizStore";
 import type { Category } from "@/lib/types";
 import { CATEGORY_LABELS } from "@/lib/types";
 
-type Screen = "home" | "quiz" | "result";
+type Screen = "home" | "quiz" | "case" | "result";
+
+// Outcome nodes must not appear in regular quiz flows
+const regularQuestions = questions.filter((q) => !q.isOutcome);
 
 const CATEGORIES: Category[] = ["hospitalist", "intensivist", "infectious", "lab", "management"];
 
@@ -30,9 +34,12 @@ function shuffle<T>(arr: T[]): T[] {
 export default function Home() {
   const { state } = useQuizStore();
   const [screen, setScreen] = useState<Screen>("home");
-  const [activeQuestions, setActiveQuestions] = useState(questions);
+  const [activeQuestions, setActiveQuestions] = useState(regularQuestions);
   const [quizResult, setQuizResult] = useState({ correct: 0, total: 0 });
   const [quizLabel, setQuizLabel] = useState("");
+  const [activeCaseId, setActiveCaseId] = useState("");
+  const [activeCaseStartId, setActiveCaseStartId] = useState("");
+  const [activeCaseTitle, setActiveCaseTitle] = useState("");
 
   const answeredIds = useMemo(() => new Set(Object.keys(state.answers)), [state.answers]);
   const undigestedSet = useMemo(() => new Set(state.undigested), [state.undigested]);
@@ -40,7 +47,7 @@ export default function Home() {
   const statsByCategory = useMemo(() => {
     const map: Record<string, { total: number; answered: number; undigested: number }> = {};
     for (const cat of CATEGORIES) {
-      const catQs = questions.filter((q) => q.category === cat);
+      const catQs = regularQuestions.filter((q) => q.category === cat);
       map[cat] = {
         total: catQs.length,
         answered: catQs.filter((q) => answeredIds.has(q.id)).length,
@@ -49,6 +56,23 @@ export default function Home() {
     }
     return map;
   }, [answeredIds, undigestedSet]);
+
+  // Derive available cases from questions
+  const availableCases = useMemo(() => {
+    const caseMap = new Map<string, { id: string; title: string; steps: number; startId: string }>();
+    for (const q of questions) {
+      if (q.caseId && q.caseStep === 1 && !q.isOutcome) {
+        const caseQs = questions.filter((cq) => cq.caseId === q.caseId && !cq.isOutcome);
+        caseMap.set(q.caseId, {
+          id: q.caseId,
+          title: q.caseTitle ?? q.caseId,
+          steps: caseQs.length,
+          startId: q.id,
+        });
+      }
+    }
+    return [...caseMap.values()];
+  }, []);
 
   const undigestedByCategory = useMemo(
     () => Object.fromEntries(CATEGORIES.map((c) => [c, statsByCategory[c].undigested])) as Record<Category, number>,
@@ -59,14 +83,28 @@ export default function Home() {
     [statsByCategory]
   );
 
-  function startQuiz(qs: typeof questions, label: string) {
+  function startQuiz(qs: typeof regularQuestions, label: string) {
     if (qs.length === 0) return;
     setActiveQuestions(shuffle(qs));
     setQuizLabel(label);
     setScreen("quiz");
   }
 
+  function startCase(caseId: string) {
+    const meta = availableCases.find((c) => c.id === caseId);
+    if (!meta) return;
+    setActiveCaseId(caseId);
+    setActiveCaseStartId(meta.startId);
+    setActiveCaseTitle(meta.title);
+    setScreen("case");
+  }
+
   function handleFinish(correct: number, total: number) {
+    setQuizResult({ correct, total });
+    setScreen("result");
+  }
+
+  function handleCaseFinish(correct: number, total: number) {
     setQuizResult({ correct, total });
     setScreen("result");
   }
@@ -87,6 +125,27 @@ export default function Home() {
     );
   }
 
+  if (screen === "case") {
+    const caseQuestions = questions.filter((q) => q.caseId === activeCaseId);
+    return (
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center gap-2 mb-4">
+            <Button variant="ghost" size="sm" onClick={() => setScreen("home")}>
+              ← ホームへ
+            </Button>
+            <span className="text-sm text-muted-foreground font-medium">{activeCaseTitle}</span>
+          </div>
+          <CaseQuizSession
+            questions={caseQuestions}
+            startId={activeCaseStartId}
+            onFinish={handleCaseFinish}
+          />
+        </div>
+      </div>
+    );
+  }
+
   if (screen === "result") {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4 flex items-center justify-center">
@@ -100,8 +159,8 @@ export default function Home() {
     );
   }
 
-  const unanswered = questions.filter((q) => !answeredIds.has(q.id));
-  const hardQuestions = questions.filter((q) => q.difficulty === "hard");
+  const unanswered = regularQuestions.filter((q) => !answeredIds.has(q.id));
+  const hardQuestions = regularQuestions.filter((q) => q.difficulty === "hard");
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -123,14 +182,14 @@ export default function Home() {
             )}
             <Badge variant="outline" className="flex items-center gap-1 text-blue-600 border-blue-300">
               <Trophy className="w-3 h-3" />
-              {answeredIds.size} / {questions.length} 問回答済み
+              {answeredIds.size} / {regularQuestions.length} 問回答済み
             </Badge>
           </div>
         </div>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 gap-3">
-          <Button size="lg" className="h-16 flex-col gap-1" onClick={() => startQuiz(questions, "全カテゴリ ランダム")}>
+          <Button size="lg" className="h-16 flex-col gap-1" onClick={() => startQuiz(regularQuestions, "全カテゴリ ランダム")}>
             <Shuffle className="w-5 h-5" />
             <span className="text-sm">ランダム出題</span>
           </Button>
@@ -138,7 +197,7 @@ export default function Home() {
             size="lg"
             variant={undigestedSet.size === 0 ? "outline" : "destructive"}
             className="h-16 flex-col gap-1"
-            onClick={() => startQuiz(questions.filter((q) => undigestedSet.has(q.id)), "消化不良問題")}
+            onClick={() => startQuiz(regularQuestions.filter((q) => undigestedSet.has(q.id)), "消化不良問題")}
             disabled={undigestedSet.size === 0}
           >
             <RotateCcw className="w-5 h-5" />
@@ -181,7 +240,7 @@ export default function Home() {
                 answered={statsByCategory[cat].answered}
                 undigested={statsByCategory[cat].undigested}
                 onClick={() =>
-                  startQuiz(questions.filter((q) => q.category === cat), CATEGORY_LABELS[cat])
+                  startQuiz(regularQuestions.filter((q) => q.category === cat), CATEGORY_LABELS[cat])
                 }
               />
             ))}
@@ -194,11 +253,44 @@ export default function Home() {
           totalByCategory={totalByCategory}
           onCategoryClick={(cat) =>
             startQuiz(
-              questions.filter((q) => q.category === cat && undigestedSet.has(q.id)),
+              regularQuestions.filter((q) => q.category === cat && undigestedSet.has(q.id)),
               `消化不良：${CATEGORY_LABELS[cat]}`
             )
           }
         />
+
+        {/* Case Learning */}
+        {availableCases.length > 0 && (
+          <>
+            <Separator />
+            <div>
+              <h2 className="text-xs font-bold mb-1 text-muted-foreground uppercase tracking-wide flex items-center gap-1">
+                <BookMarked className="w-3 h-3" />
+                ケース学習 — 症例で判断を磨く
+              </h2>
+              <p className="text-xs text-muted-foreground mb-3">
+                臨床判断の分岐を体験。正しい選択でハッピーエンドへ。
+              </p>
+              <div className="space-y-2">
+                {availableCases.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => startCase(c.id)}
+                    className="w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 dark:border-gray-700 dark:hover:bg-purple-950 dark:hover:border-purple-700 transition-all"
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <Badge className="bg-purple-600 text-white text-[10px] px-1.5 py-0.5">
+                        ケース学習
+                      </Badge>
+                      <span className="text-xs text-muted-foreground">{c.steps} 分岐点</span>
+                    </div>
+                    <p className="font-semibold text-sm leading-snug">{c.title}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         <p className="text-center text-xs text-muted-foreground pb-4">
           問題は随時追加予定 · 医書.jp All Access 連携

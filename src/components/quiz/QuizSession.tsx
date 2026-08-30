@@ -127,7 +127,7 @@ export function QuizSession({ questions, onFinish }: Props) {
           {q.type === "multiple" && (
             <p className="text-xs text-amber-600 font-medium flex items-center gap-1">
               <AlertCircle className="w-3 h-3" />
-              複数選択問題 — 当てはまるものをすべて選択してください
+              複数選択問題 — {q.correctIds.length}つ選べ
             </p>
           )}
         </CardHeader>
@@ -223,23 +223,42 @@ export function QuizSession({ questions, onFinish }: Props) {
 
             {/* References */}
             <div>
-              <p className="text-sm font-bold mb-1 flex items-center gap-1">
+              <p className="text-sm font-bold mb-2 flex items-center gap-1">
                 <BookOpen className="w-4 h-4" />
-                参考図書（医書.jp All Access）
+                参考文献
               </p>
-              <div className="space-y-1">
-                {q.references.map((ref, i) => (
-                  <a
-                    key={i}
-                    href={ref.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-xs text-blue-600 hover:text-blue-800 hover:underline"
-                  >
-                    📚 {ref.title}
-                    {ref.chapter && <span className="text-gray-500"> — {ref.chapter}</span>}
-                  </a>
-                ))}
+              <div className="space-y-2">
+                {q.references.map((ref, i) => {
+                  const isGuideline = ref.source === "guideline";
+                  const hasLink = !!ref.url;
+                  const badge = isGuideline
+                    ? <span className="text-[10px] bg-emerald-100 text-emerald-700 rounded px-1 py-0.5 font-medium">公開ガイドライン</span>
+                    : <span className="text-[10px] bg-blue-100 text-blue-700 rounded px-1 py-0.5 font-medium">医書.jp All Access</span>;
+                  const icon = isGuideline ? "📋" : "📚";
+                  const colorClass = isGuideline
+                    ? "text-emerald-700 hover:text-emerald-900"
+                    : "text-blue-700 hover:text-blue-900";
+                  const inner = (
+                    <>
+                      <span className="inline-flex items-center gap-1 flex-wrap">
+                        {icon} {ref.title}
+                        {ref.author && <span className="text-gray-400">（{ref.author}）</span>}
+                        {badge}
+                      </span>
+                      {ref.chapter && (
+                        <span className="block ml-4 text-gray-500 mt-0.5">└ {ref.chapter}</span>
+                      )}
+                    </>
+                  );
+                  return hasLink ? (
+                    <a key={i} href={ref.url} target="_blank" rel="noopener noreferrer"
+                      className={`block text-xs hover:underline ${colorClass}`}>
+                      {inner}
+                    </a>
+                  ) : (
+                    <div key={i} className="text-xs text-gray-600">{inner}</div>
+                  );
+                })}
               </div>
             </div>
 
